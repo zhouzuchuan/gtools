@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gtools</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent" data-i18n="skip.main">Skip to main content</a>
+    <div class="vscode-shell">
+      <header class="titlebar">
+        <div class="titlebar-left">
+          <span class="app-badge">GT</span>
+          <span class="app-title" data-i18n="brand.title">Gtools</span>
+        </div>
+        <div class="titlebar-center" data-i18n="top.title">GZ Editor</div>
+        <div class="titlebar-right">
+          <div class="titlebar-spacer"></div>
+          <div class="status-encoding">
+            <button id="statusLangBtn" class="status-pill status-button" aria-haspopup="true" aria-expanded="false">
+              EN
+            </button>
+            <div id="statusLangMenu" class="status-menu top-menu" role="menu" aria-hidden="true">
+              <div class="status-menu-title" data-i18n="lang.label">Language</div>
+              <button class="status-menu-item" data-lang="en" role="menuitem">English</button>
+              <button class="status-menu-item" data-lang="zh" role="menuitem">中文</button>
+            </div>
+          </div>
+          <span class="title-pill">v0.1</span>
+        </div>
+      </header>
+
+      <div class="workbench">
+        <nav class="activity-bar" aria-label="Tool navigation" data-i18n-aria="nav.aria">
+          <button class="activity-item active" title="GZ Editor" data-i18n-title="tool.gz.name">
+            <span>GZ</span>
+          </button>
+          <button class="activity-item" title="Log Parser" data-i18n-title="tool.lp.name" disabled>
+            <span>LP</span>
+          </button>
+          <button class="activity-item" title="Diff Viewer" data-i18n-title="tool.df.name" disabled>
+            <span>DF</span>
+          </button>
+        </nav>
+
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-title" data-i18n="sidebar.explorer">Explorer</div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="panel-title-row">
+              <div class="panel-title" data-i18n="recent.title">Recent Files</div>
+              <button id="newFolderBtn" class="btn subtle">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M2.5 3h3l1.2 1.2h6.8c.4 0 .8.4.8.8v7c0 .4-.4.8-.8.8h-11c-.4 0-.8-.4-.8-.8v-8c0-.4.4-.8.8-.8zm0 1.6v7.4h11V5H6.6L5.4 3.8H2.5zM8 7.2c.3 0 .6.3.6.6v1.6h1.6c.3 0 .6.3.6.6s-.3.6-.6.6H8.6v1.6c0 .3-.3.6-.6.6s-.6-.3-.6-.6v-1.6H5.8c-.3 0-.6-.3-.6-.6s.3-.6.6-.6h1.6V7.8c0-.3.3-.6.6-.6z"/>
+                  </svg>
+                </span>
+                <span data-i18n="folder.new">New Folder</span>
+              </button>
+            </div>
+            <div id="recentList" class="recent-list empty" data-i18n="recent.empty">No recent files</div>
+          </div>
+        </aside>
+        <div id="sidebarResizer" class="sidebar-resizer" aria-hidden="true"></div>
+
+        <main id="mainContent" class="editor-pane">
+          <div class="editor-toolbar">
+            <div class="toolbar-group">
+              <button id="openBtn" class="btn">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M2.5 3h3l1.2 1.2h6.8c.4 0 .8.4.8.8v7c0 .4-.4.8-.8.8h-11c-.4 0-.8-.4-.8-.8v-8c0-.4.4-.8.8-.8zm0 1.6v7.4h11V5H6.6L5.4 3.8H2.5z"/>
+                  </svg>
+                </span>
+                <span data-i18n="action.openUnified">Open</span>
+              </button>
+            </div>
+            <div class="toolbar-group grow">
+            </div>
+            <div class="toolbar-group">
+              <button id="saveBtn" class="btn primary" disabled>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M3 2.5h7.8L13.5 5v8.5c0 .3-.2.5-.5.5h-10c-.3 0-.5-.2-.5-.5v-10c0-.3.2-.5.5-.5zm1.5 1v3h6v-3h-6zm0 5v3.5h7v-3.5h-7z"/>
+                  </svg>
+                </span>
+                <span data-i18n="action.save">Save</span>
+              </button>
+              <button id="saveAsBtn" class="btn" disabled>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M3 2.5h7.8L13.5 5v4.5h-1.2V6h-8v7h4.2v1.2H3c-.3 0-.5-.2-.5-.5v-10c0-.3.2-.5.5-.5zm8.6 7.2 2.7 2.7-4.1 1.1 1-4.1zm2-1.9.8.8-1.3 1.3-.8-.8 1.3-1.3z"/>
+                  </svg>
+                </span>
+                <span data-i18n="action.saveAs">Save As</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <div class="toolbar-group search-group">
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="Search in file"
+                data-i18n-placeholder="search.placeholder"
+              />
+              <button id="searchPrev" class="btn">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M10.7 3.3a.9.9 0 0 1 0 1.3L7.3 8l3.4 3.4a.9.9 0 1 1-1.3 1.3L5.4 8.7a1 1 0 0 1 0-1.4l4-4a.9.9 0 0 1 1.3 0z"/>
+                  </svg>
+                </span>
+                <span data-i18n="search.prev">Prev</span>
+              </button>
+              <button id="searchNext" class="btn">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M5.3 12.7a.9.9 0 0 1 0-1.3L8.7 8 5.3 4.6A.9.9 0 1 1 6.6 3.3l4 4a1 1 0 0 1 0 1.4l-4 4a.9.9 0 0 1-1.3 0z"/>
+                  </svg>
+                </span>
+                <span data-i18n="search.next">Next</span>
+              </button>
+              <span id="searchCount" class="search-count">0/0</span>
+              <label class="toggle">
+                <input id="searchCase" type="checkbox" />
+                <span data-i18n="search.case">Aa</span>
+              </label>
+              <label class="toggle">
+                <input id="searchWhole" type="checkbox" />
+                <span data-i18n="search.whole">W</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="tabbar">
+            <div id="tabs" class="tabs"></div>
+          </div>
+
+          <div id="editor" class="editor-host"></div>
+        </main>
+      </div>
+
+      <footer class="statusbar">
+        <div class="status-left">
+          <span class="status-label" data-i18n="status.label">Status</span>
+          <span id="status" class="status-value">Ready</span>
+        </div>
+        <div class="status-right">
+          <div class="status-encoding">
+            <button id="statusEncodingBtn" class="status-pill status-button" aria-haspopup="true" aria-expanded="false">
+              UTF-8
+            </button>
+            <div id="statusEncodingMenu" class="status-menu" role="menu" aria-hidden="true">
+              <div class="status-menu-title" data-i18n="encoding.label">Encoding</div>
+              <button class="status-menu-item" data-encoding="utf8" role="menuitem">UTF-8</button>
+              <button class="status-menu-item" data-encoding="gbk" role="menuitem">GBK</button>
+              <button class="status-menu-item" data-encoding="latin1" role="menuitem">Latin-1</button>
+            </div>
+          </div>
+          <span class="status-pill" data-i18n="status.tool">GZ Editor</span>
+        </div>
+      </footer>
+      <select id="encodingSelect" class="visually-hidden" aria-hidden="true" tabindex="-1">
+        <option value="utf8">UTF-8</option>
+        <option value="gbk">GBK</option>
+        <option value="latin1">Latin-1</option>
+      </select>
+      <div id="textPrompt" class="modal" aria-hidden="true" role="dialog">
+        <div class="modal-backdrop" data-prompt-close="true"></div>
+        <div class="modal-content">
+          <div class="modal-header">
+            <div id="textPromptTitle" class="modal-title">Prompt</div>
+            <button class="btn subtle modal-close" data-prompt-close="true" aria-label="Close">✕</button>
+          </div>
+          <div class="modal-body">
+            <input id="textPromptInput" type="text" class="prompt-input" />
+            <div class="prompt-actions">
+              <button id="textPromptCancel" class="btn subtle" data-i18n="prompt.cancel">Cancel</button>
+              <button id="textPromptOk" class="btn primary" data-i18n="prompt.ok">OK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="unsavedPrompt" class="modal" aria-hidden="true" role="dialog">
+        <div class="modal-backdrop" data-unsaved-close="true"></div>
+        <div class="modal-content">
+          <div class="modal-header">
+            <div class="modal-title" data-i18n="prompt.unsavedTitle">Unsaved changes</div>
+            <button class="btn subtle modal-close" data-unsaved-close="true" aria-label="Close">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="modal-text" data-i18n="prompt.unsavedBody">
+              Save changes before closing?
+            </div>
+            <div class="prompt-actions">
+              <button id="unsavedDiscard" class="btn subtle" data-i18n="prompt.discard">Discard</button>
+              <button id="unsavedCancel" class="btn subtle" data-i18n="prompt.cancel">Cancel</button>
+              <button id="unsavedSave" class="btn primary" data-i18n="prompt.save">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="contextMenu" class="context-menu" role="menu" aria-hidden="true"></div>
+    </div>
+
+    <script src="node_modules/monaco-editor/min/vs/loader.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>

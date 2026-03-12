@@ -1,0 +1,22 @@
+{
+  "name": "gz-editor",
+  "version": "0.1.0",
+  "description": "Cross-platform .gz text editor",
+  "main": "main.js",
+  "author": "",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "cross-env NODE_ENV=development electron ."
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^29.0.0",
+    "electron-reload": "^2.0.0"
+  },
+  "dependencies": {
+    "iconv-lite": "^0.6.3",
+    "monaco-editor": "^0.49.0"
+  }
+}
