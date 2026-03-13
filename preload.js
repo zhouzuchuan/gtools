@@ -10,5 +10,9 @@ contextBridge.exposeInMainWorld("gzipApi", {
   recentRemove: (payload) => ipcRenderer.invoke("gzip:recentRemove", payload),
   openFolder: (payload) => ipcRenderer.invoke("gzip:openFolder", payload),
   copyPath: (payload) => ipcRenderer.invoke("gzip:copyPath", payload),
-  renamePath: (payload) => ipcRenderer.invoke("gzip:renamePath", payload)
+  renamePath: (payload) => ipcRenderer.invoke("gzip:renamePath", payload),
+  pickSavePath: (payload) => ipcRenderer.invoke("file:pickSavePath", payload),
+  readHex: (payload) => ipcRenderer.invoke("dmp:readHex", payload),
+  readStrings: (payload) => ipcRenderer.invoke("dmp:readStrings", payload),
+  analyzeDmp: (payload) => ipcRenderer.invoke("dmp:analyze", payload)
 });

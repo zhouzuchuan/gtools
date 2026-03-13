@@ -16,6 +16,11 @@
   --danger: #f14c4c;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -25,7 +30,8 @@ body {
   font-family: "IBM Plex Sans", sans-serif;
   color: var(--text);
   background: var(--bg);
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .skip-link {
@@ -49,7 +55,8 @@ body {
 .vscode-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .titlebar {
@@ -114,6 +121,7 @@ body {
   display: grid;
   grid-template-columns: 56px var(--sidebar-width, 260px) 6px minmax(0, 1fr);
   min-height: 0;
+  overflow: hidden;
 }
 
 .activity-bar {
@@ -276,12 +284,43 @@ body {
   color: var(--muted);
   font-size: 11px;
   word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recent-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.recent-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.file-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-2);
+  flex: 0 0 auto;
 }
 
 .editor-pane {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   background: var(--bg);
 }
 
@@ -563,6 +602,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  max-width: 180px;
   border: 1px solid transparent;
   border-bottom: none;
   border-top-left-radius: 6px;
@@ -573,6 +613,31 @@ body {
   font-size: 12px;
   font-weight: 500;
   transition: all 0.2s ease;
+}
+
+.tab-label {
+  display: inline-flex;
+  align-items: center;
+  max-width: 150px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.tab-label-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.tab-label-ellipsis {
+  flex: 0 0 auto;
+  padding: 0 2px;
+}
+
+.tab-label-tail {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .tab.active {

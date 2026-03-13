@@ -28,6 +28,7 @@ const unsavedPrompt = document.getElementById("unsavedPrompt");
 const unsavedSave = document.getElementById("unsavedSave");
 const unsavedDiscard = document.getElementById("unsavedDiscard");
 const unsavedCancel = document.getElementById("unsavedCancel");
+let suppressDocChange = false;
 
 let monacoEditor;
 let docs = [];
@@ -105,6 +106,9 @@ const i18n = {
     "prompt.unsavedBody": "Save changes before closing?",
     "prompt.save": "Save",
     "prompt.discard": "Discard",
+    "dmp.decode": "Decode",
+    "dmp.decode.hint": "Decoding .dmp...",
+    "dmp.decode.error": "Decode failed.",
     "recent.title": "Recent Files",
     "recent.empty": "No recent files",
     "file.label": "Current File",
@@ -190,6 +194,9 @@ const i18n = {
     "prompt.unsavedBody": "关闭前是否保存？",
     "prompt.save": "保存",
     "prompt.discard": "不保存",
+    "dmp.decode": "解码",
+    "dmp.decode.hint": "正在解码 .dmp...",
+    "dmp.decode.error": "解码失败。",
     "recent.title": "最近文件",
     "recent.empty": "暂无最近文件",
     "file.label": "当前文件",
@@ -278,7 +285,7 @@ function setStatusKey(key, isError = false) {
 
 function updateButtons() {
   const doc = getActiveDoc();
-  saveBtn.disabled = !doc || !doc.path || !doc.dirty;
+  saveBtn.disabled = !doc || !doc.path || !doc.dirty || doc.isDmp;
   saveAsBtn.disabled = !doc;
 }
 
@@ -300,6 +307,19 @@ function docDisplayName(doc) {
 
 function docLocationLabel(doc) {
   return doc.path || doc.sourceUrl || t("doc.unsaved");
+}
+
+function splitMiddleEllipsis(text, tailChars = 12) {
+  if (!text) return { head: "", tail: "" };
+  if (text.length <= tailChars + 3) return { head: text, tail: "" };
+  return { head: text.slice(0, text.length - tailChars), tail: text.slice(-tailChars) };
+}
+
+function isDmpDoc(doc) {
+  if (!doc) return false;
+  if (doc.isDmp) return true;
+  if (doc.path) return doc.path.toLowerCase().endsWith(".dmp");
+  return false;
 }
 
 function setStatusEncodingLabel(value) {
@@ -517,6 +537,36 @@ function updateSearchMatches(shouldJump = false) {
   }
 }
 
+async function ensureDmpText(doc) {
+  if (!doc || !isDmpDoc(doc)) return "";
+  if (doc.dmpAnalysisText) return doc.dmpAnalysisText;
+  setStatus(t("dmp.decode.hint"));
+  const result = await window.gzipApi.analyzeDmp({
+    filePath: doc.path,
+    format: "text"
+  });
+  const output = result.error ? result.error : result.output || "";
+  doc.dmpAnalysisText = output || t("dmp.decode.error");
+  return doc.dmpAnalysisText;
+}
+
+async function decodeDmpToEditor(doc) {
+  if (!doc || !isDmpDoc(doc)) return;
+  suppressDocChange = true;
+  doc.model.setValue(t("dmp.decode.hint"));
+  suppressDocChange = false;
+  const text = await ensureDmpText(doc);
+  suppressDocChange = true;
+  doc.model.setValue(text);
+  suppressDocChange = false;
+}
+
+function updateDmpUI() {
+  const doc = getActiveDoc();
+  if (!doc || !isDmpDoc(doc)) return;
+  decodeDmpToEditor(doc);
+}
+
 function renderTabs() {
   tabsEl.innerHTML = "";
   docs.forEach((doc) => {
@@ -525,7 +575,25 @@ function renderTabs() {
     tab.setAttribute("title", docLocationLabel(doc));
 
     const label = document.createElement("span");
-    label.textContent = docDisplayName(doc);
+    label.className = "tab-label";
+    const name = docDisplayName(doc);
+    const parts = splitMiddleEllipsis(name, 12);
+    if (!parts.tail) {
+      label.textContent = name;
+    } else {
+      const head = document.createElement("span");
+      head.className = "tab-label-head";
+      head.textContent = parts.head;
+      const dots = document.createElement("span");
+      dots.className = "tab-label-ellipsis";
+      dots.textContent = "...";
+      const tail = document.createElement("span");
+      tail.className = "tab-label-tail";
+      tail.textContent = parts.tail;
+      label.appendChild(head);
+      label.appendChild(dots);
+      label.appendChild(tail);
+    }
     tab.appendChild(label);
 
     const closeBtn = document.createElement("button");
@@ -547,12 +615,20 @@ function activateDoc(docId) {
   const doc = docs.find((d) => d.id === docId);
   if (!doc) return;
   activeId = docId;
+  if (doc.path && doc.path.toLowerCase().endsWith(".dmp")) {
+    doc.isDmp = true;
+  }
   monacoEditor.setModel(doc.model);
+  if (isDmpDoc(doc) && doc.model.getValue()) {
+    doc.model.setValue("");
+  }
+  monacoEditor.updateOptions({ readOnly: isDmpDoc(doc) });
   encodingSelect.value = doc.encoding || "utf8";
   setStatusEncodingLabel(doc.encoding || "utf8");
   renderTabs();
   updateButtons();
   updateSearchMatches(false);
+  updateDmpUI();
 }
 
 function closeDoc(docId) {
@@ -594,18 +670,21 @@ function removeDoc(docId) {
   renderTabs();
   updateButtons();
   updateSearchMatches(false);
+  updateDmpUI();
 }
 
 function markDirty(docId, dirty) {
   const doc = docs.find((d) => d.id === docId);
   if (!doc) return;
+  if (isDmpDoc(doc)) return;
   doc.dirty = dirty;
   renderTabs();
   updateButtons();
 }
 
-function createDoc({ path, text, encoding, suggestedName, sourceUrl }) {
-  const model = window.monaco.editor.createModel(text || "", "plaintext");
+function createDoc({ path, text, encoding, suggestedName, sourceUrl, isDmp }) {
+  const content = isDmp ? "" : text || "";
+  const model = window.monaco.editor.createModel(content, "plaintext");
   const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const doc = {
     id,
@@ -614,11 +693,12 @@ function createDoc({ path, text, encoding, suggestedName, sourceUrl }) {
     sourceUrl: sourceUrl || "",
     encoding: encoding || "utf8",
     model,
-    dirty: false
+    dirty: false,
+    isDmp: !!isDmp
   };
 
   model.onDidChangeContent(() => {
-    markDirty(id, true);
+    if (!suppressDocChange) markDirty(id, true);
     if (searchQuery) updateSearchMatches(false);
   });
   docs.push(doc);
@@ -667,7 +747,7 @@ async function openWithDialog() {
     return;
   }
 
-  const doc = createDoc({ path: result.path, text: result.text, encoding });
+  const doc = createDoc({ path: result.path, text: result.text, encoding, isDmp: result.isDmp });
   activateDoc(doc.id);
   markDirty(doc.id, false);
   updateRecent(result.recent);
@@ -692,7 +772,7 @@ async function openFromPath(filePath) {
     setStatus(result.error, true);
     return;
   }
-  const doc = createDoc({ path: result.path, text: result.text, encoding });
+  const doc = createDoc({ path: result.path, text: result.text, encoding, isDmp: result.isDmp });
   activateDoc(doc.id);
   markDirty(doc.id, false);
   updateRecent(result.recent);
@@ -702,6 +782,7 @@ async function openFromPath(filePath) {
 async function saveActive(targetPath) {
   const doc = getActiveDoc();
   if (!doc) return false;
+  if (isDmpDoc(doc)) return false;
 
   setStatusKey("status.saving");
   const result = await window.gzipApi.save({
@@ -730,7 +811,44 @@ async function saveActive(targetPath) {
   return true;
 }
 
+async function saveDmpAsText() {
+  const doc = getActiveDoc();
+  if (!doc || !isDmpDoc(doc)) return;
+  const base = doc.path
+    ? doc.path.replace(/\.dmp$/i, ".txt")
+    : "untitled.txt";
+  const pick = await window.gzipApi.pickSavePath({
+    defaultPath: base,
+    filters: [
+      { name: "Text", extensions: ["txt"] },
+      { name: "All Files", extensions: ["*"] }
+    ]
+  });
+  if (pick?.canceled || !pick?.path) return;
+  const text = await ensureDmpText(doc);
+  const result = await window.gzipApi.save({
+    text,
+    targetPath: pick.path,
+    sourcePath: base,
+    encoding: "utf8"
+  });
+  if (result?.error) {
+    setStatus(result.error, true);
+  } else if (result?.canceled) {
+    setStatusKey("status.saveCanceled");
+  } else {
+    setStatusKey("status.saved");
+  }
+}
+
 let recentCache = [];
+
+function fileIconLabel(filePath) {
+  const name = docNameFromPath(filePath);
+  const parts = name.split(".");
+  const ext = parts.length > 1 ? parts[parts.length - 1].toUpperCase() : "FILE";
+  return ext.slice(0, 4);
+}
 
 function renderRecentItem(filePath) {
   const item = document.createElement("div");
@@ -738,14 +856,23 @@ function renderRecentItem(filePath) {
   item.setAttribute("draggable", "true");
   item.setAttribute("data-path", filePath);
 
+  const icon = document.createElement("div");
+  icon.className = "file-icon";
+  icon.textContent = fileIconLabel(filePath);
+
+  const info = document.createElement("div");
+  info.className = "recent-info";
+
   const name = document.createElement("div");
   name.className = "name";
   name.textContent = docNameFromPath(filePath);
   const pathEl = document.createElement("div");
   pathEl.className = "path";
   pathEl.textContent = filePath;
-  item.appendChild(name);
-  item.appendChild(pathEl);
+  info.appendChild(name);
+  info.appendChild(pathEl);
+  item.appendChild(icon);
+  item.appendChild(info);
   item.addEventListener("click", () => openFromPath(filePath));
   item.addEventListener("dragstart", (event) => {
     item.classList.add("dragging");
@@ -1158,7 +1285,14 @@ saveBtn.addEventListener("click", () => {
   saveActive(doc.path || null);
 });
 
-saveAsBtn.addEventListener("click", () => saveActive(null));
+saveAsBtn.addEventListener("click", () => {
+  const doc = getActiveDoc();
+  if (doc && isDmpDoc(doc)) {
+    saveDmpAsText();
+  } else {
+    saveActive(null);
+  }
+});
 
 
 window.addEventListener("DOMContentLoaded", async () => {
